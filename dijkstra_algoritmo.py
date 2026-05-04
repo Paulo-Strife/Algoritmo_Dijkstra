@@ -11,11 +11,11 @@ def dijkstra(grafo, origem):
 
     while len(visitados) < len(grafo):
         atual = None
-        Menor = float('inf')
+        menor = float('inf')
 
         for no in grafo:
-            if no not in visitados and distancia[no] < Menor:
-                Menor = distancia[no]
+            if no not in visitados and distancia[no] < menor:
+                menor = distancia[no]
                 atual = no
 
         if atual is None:
@@ -26,21 +26,68 @@ def dijkstra(grafo, origem):
         for vizinho, peso in grafo[atual]:
             if vizinho not in visitados:
                 novo_custo = distancia[atual] + peso
+
                 if novo_custo < distancia[vizinho]:
                     distancia[vizinho] = novo_custo
                     predecessor[vizinho] = atual
 
-
     return distancia, predecessor
 
+
+def reconstruir_caminho(predecessor, origem, destino):
+    caminho = []
+    atual = destino
+
+    while atual is not None:
+        caminho.append(atual)
+        atual = predecessor[atual]
+
+    caminho.reverse()
+
+    if caminho[0] == origem:
+        return caminho
+    else:
+        return None
+
+
 G = {
-    1: [(3, 5), (2, 6), (4, 4)],
-    2: [(1, 6), (4, 1), (5, 9)],
-    3: [(1, 5), (4, 3), (7, 6)],
-    4: [(1, 4), (2, 1), (3, 3), (5, 5), (6, 7), (7, 2)],
-    5: [(2, 9), (4, 5), (6, 2)],
-    6: [(4, 7), (5, 2), (7, 3)],
-    7: [(3, 6), (4, 2), (6, 3)]
+    'A': [('B', 4), ('C', 5), ('D', 3)],
+
+    'B': [('A', 4), ('E', 8), ('F', 6)],
+
+    'C': [('A', 5), ('E', 5), ('F', 8), ('G', 7)],
+
+    'D': [('A', 3), ('F', 9), ('G', 11)],
+
+    'E': [('B', 8), ('C', 5), ('H', 6), ('I', 9)],
+
+    'F': [('B', 6), ('C', 8), ('D', 9), ('H', 10), ('I', 12)],
+
+    'G': [('C', 7), ('D', 11), ('H', 13), ('I', 3)],
+
+    'H': [('E', 6), ('F', 10), ('G', 13), ('J', 8)],
+
+    'I': [('E', 9), ('F', 12), ('G', 3), ('J', 5)],
+
+    'J': [('H', 8), ('I', 5)]
 }
 
-print(dijkstra(G, 1))
+
+origem = 'A'
+destino = 'J'
+
+distancia, predecessor = dijkstra(G, origem)
+
+caminho = reconstruir_caminho(predecessor, origem, destino)
+
+print("Distâncias a partir de A:")
+print(distancia)
+
+print("\nPredecessores:")
+print(predecessor)
+
+print("\nMenor caminho de A até J:")
+print(caminho)
+
+print("\nCusto total:")
+print(distancia[destino])
